@@ -9,6 +9,7 @@ members = ["aoc"]
 
 [dependencies]
 aoc = { path = "aoc" }
+thiserror = "2.0.21"
 
 [build-dependencies]
 ureq = "3.5.2"
