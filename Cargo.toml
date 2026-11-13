@@ -1,0 +1,14 @@
+[package]
+name = "advent-of-code"
+version = "0.1.0"
+edition = "2024"
+publish = false
+
+[workspace]
+members = ["aoc"]
+
+[dependencies]
+aoc = { path = "aoc" }
+
+[build-dependencies]
+ureq = "3.5.2"

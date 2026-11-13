@@ -1,0 +1,11 @@
+/target
+
+# Puzzle inputs are personal and must not be published.
+/inputs
+
+# Advent of Code session cookie, used to download the inputs.
+/.aoc-session
+
+# IDEs
+/.vscode
+/.idea

@@ -1,0 +1,18 @@
+//! Code shared by all the solutions.
+
+/// Expands to the puzzle input of the binary being compiled, as a
+/// `&'static str` embedded at compile time.
+///
+/// The input is `inputs/<binary name>.txt` next to the `Cargo.toml` of the
+/// calling crate. The build script downloads it when it is missing.
+#[macro_export]
+macro_rules! input {
+    () => {
+        include_str!(concat!(
+            env!("CARGO_MANIFEST_DIR"),
+            "/inputs/",
+            env!("CARGO_BIN_NAME"),
+            ".txt"
+        ))
+    };
+}
