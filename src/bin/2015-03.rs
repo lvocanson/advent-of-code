@@ -1,3 +1,4 @@
+use aoc::{Point, Vector};
 use std::collections::HashMap;
 
 fn main() {
@@ -21,16 +22,16 @@ fn number_of_houses_with_bot(input: &str) -> usize {
     map.len()
 }
 
-fn follow_iter(chars: impl Iterator<Item=char>, map: &mut HashMap<(isize, isize), usize>) {
-    let mut loc = (0, 0);
+fn follow_iter(chars: impl Iterator<Item = char>, map: &mut HashMap<Point, usize>) {
+    let mut loc = Point::ORIGIN;
     *map.entry(loc).or_insert(0) += 1;
 
     chars.for_each(|c| {
         match c {
-            '^' => loc.1 += 1,
-            '>' => loc.0 += 1,
-            'v' => loc.1 -= 1,
-            '<' => loc.0 -= 1,
+            '^' => loc += Vector::UP,
+            '>' => loc += Vector::RIGHT,
+            'v' => loc += Vector::DOWN,
+            '<' => loc += Vector::LEFT,
             _ => {}
         }
         *map.entry(loc).or_insert(0) += 1;

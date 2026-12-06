@@ -56,13 +56,12 @@ impl Color {
 
 impl Barcode {
     fn new(str: &str) -> Self {
-        Self(str.chars().map(|c| Color::new(c)).collect())
+        Self(str.chars().map(Color::new).collect())
     }
 
     fn get_min_instructions(&self) -> Barcode {
         for m in 1..self.len() {
-            let mut barcode = vec![];
-            barcode.reserve(m);
+            let mut barcode = Vec::with_capacity(m);
             for i in 0..m {
                 barcode.push(self.first_legible_color(i, m))
             }

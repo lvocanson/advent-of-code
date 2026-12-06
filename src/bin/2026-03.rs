@@ -1,3 +1,4 @@
+use aoc::Point;
 use std::collections::HashSet;
 use std::ops::Deref;
 
@@ -19,7 +20,7 @@ fn get_number_of_squares(input: &str) -> usize {
     squares.len()
 }
 
-fn parse_corners(input: &str) -> HashSet<Corner> {
+fn parse_corners(input: &str) -> HashSet<Point> {
     input
         .lines()
         .enumerate()
@@ -27,15 +28,12 @@ fn parse_corners(input: &str) -> HashSet<Corner> {
             line.chars()
                 .enumerate()
                 .filter(|&(_, c)| c == '#')
-                .map(move |(x, _)| Corner {
-                    x: x as i32,
-                    y: y as i32,
-                })
+                .map(move |(x, _)| Point::new(x as isize, y as isize))
         })
         .collect()
 }
 
-fn find_squares(corners: &HashSet<Corner>) -> Vec<Square> {
+fn find_squares(corners: &HashSet<Point>) -> Vec<Square> {
     let mut squares = HashSet::new();
     for a in corners {
         for b in corners {
@@ -48,31 +46,13 @@ fn find_squares(corners: &HashSet<Corner>) -> Vec<Square> {
     squares.into_iter().collect()
 }
 
-#[derive(Copy, Clone, Eq, PartialEq, Ord, PartialOrd, Hash)]
-struct Corner {
-    pub x: i32,
-    pub y: i32,
-}
-
 #[derive(Clone, Eq, PartialEq, Hash)]
-struct Square([Corner; 4]);
+struct Square([Point; 4]);
 
 impl Square {
-    fn new(a: Corner, b: Corner) -> Self {
-        let rot_vx = -(b.y - a.y);
-        let rot_vy = b.x - a.x;
-        let mut s = Square([
-            a,
-            b,
-            Corner {
-                x: b.x + rot_vx,
-                y: b.y + rot_vy,
-            },
-            Corner {
-                x: a.x + rot_vx,
-                y: a.y + rot_vy,
-            },
-        ]);
+    fn new(a: Point, b: Point) -> Self {
+        let rotated_ba = (b - a).rotate_clockwise();
+        let mut s = Square([a, b, b + rotated_ba, a + rotated_ba]);
         s.0.sort_unstable();
         s
     }
@@ -83,7 +63,7 @@ impl Square {
 }
 
 impl Deref for Square {
-    type Target = [Corner; 4];
+    type Target = [Point; 4];
 
     fn deref(&self) -> &Self::Target {
         &self.0
