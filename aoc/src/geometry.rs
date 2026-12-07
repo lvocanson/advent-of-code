@@ -1,4 +1,4 @@
-use std::ops::{Add, AddAssign, Mul, Sub};
+use std::ops::{Add, AddAssign, Div, Mul, Neg, Sub};
 
 #[derive(Copy, Clone, Debug, Default, Eq, PartialEq, Ord, PartialOrd, Hash)]
 pub struct Point {
@@ -126,6 +126,17 @@ impl Sub for Vector {
     }
 }
 
+impl Neg for Vector {
+    type Output = Vector;
+
+    fn neg(self) -> Self::Output {
+        Vector {
+            dx: -self.dx,
+            dy: -self.dy,
+        }
+    }
+}
+
 impl Mul<isize> for Vector {
     type Output = Vector;
 
@@ -133,6 +144,17 @@ impl Mul<isize> for Vector {
         Vector {
             dx: self.dx * rhs,
             dy: self.dy * rhs,
+        }
+    }
+}
+
+impl Div<isize> for Vector {
+    type Output = Vector;
+
+    fn div(self, rhs: isize) -> Self::Output {
+        Vector {
+            dx: self.dx / rhs,
+            dy: self.dy / rhs,
         }
     }
 }
