@@ -12,6 +12,14 @@ pub struct Vector {
     pub dy: isize,
 }
 
+#[derive(Copy, Clone, Debug, Eq, PartialEq, Hash)]
+pub enum Direction {
+    Up,
+    Down,
+    Left,
+    Right,
+}
+
 impl Point {
     pub const ORIGIN: Self = Self { x: 0, y: 0 };
 
@@ -24,8 +32,8 @@ impl Vector {
     pub const ZERO: Self = Self { dx: 0, dy: 0 };
     pub const UP: Self = Self { dx: 0, dy: -1 };
     pub const DOWN: Self = Self { dx: 0, dy: 1 };
-    pub const RIGHT: Self = Self { dx: 1, dy: 0 };
     pub const LEFT: Self = Self { dx: -1, dy: 0 };
+    pub const RIGHT: Self = Self { dx: 1, dy: 0 };
 
     pub const fn new(dx: isize, dy: isize) -> Self {
         Self { dx, dy }
@@ -60,6 +68,37 @@ impl Vector {
         Self {
             dx: self.dx,
             dy: -self.dy,
+        }
+    }
+}
+
+impl Direction {
+    pub const ALL: [Self; 4] = [Self::Up, Self::Down, Self::Left, Self::Right];
+
+    pub fn to_unit_vector(self) -> Vector {
+        match self {
+            Self::Up => Vector::UP,
+            Self::Down => Vector::DOWN,
+            Self::Left => Vector::LEFT,
+            Self::Right => Vector::RIGHT,
+        }
+    }
+
+    pub fn rev(self) -> Self {
+        match self {
+            Self::Up => Self::Down,
+            Self::Down => Self::Up,
+            Self::Left => Self::Right,
+            Self::Right => Self::Left,
+        }
+    }
+
+    pub fn others(self) -> [Self; 3] {
+        match self {
+            Self::Up => [Self::Down, Self::Left, Self::Right],
+            Self::Down => [Self::Up, Self::Left, Self::Right],
+            Self::Left => [Self::Up, Self::Down, Self::Right],
+            Self::Right => [Self::Up, Self::Down, Self::Left],
         }
     }
 }
@@ -155,6 +194,43 @@ impl Div<isize> for Vector {
         Vector {
             dx: self.dx / rhs,
             dy: self.dy / rhs,
+        }
+    }
+}
+
+impl From<Direction> for Vector {
+    fn from(value: Direction) -> Self {
+        value.to_unit_vector()
+    }
+}
+
+impl TryFrom<Vector> for Direction {
+    type Error = Vector;
+
+    fn try_from(vector: Vector) -> Result<Self, Self::Error> {
+        Direction::ALL
+            .into_iter()
+            .find(|&d| Vector::from(d) == vector)
+            .ok_or(vector)
+    }
+}
+
+impl Neg for Direction {
+    type Output = Direction;
+
+    fn neg(self) -> Self::Output {
+        self.rev()
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn all_matches_discriminants() {
+        for (i, d) in Direction::ALL.into_iter().enumerate() {
+            assert_eq!(d as usize, i);
         }
     }
 }

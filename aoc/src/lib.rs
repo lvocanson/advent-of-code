@@ -19,4 +19,4 @@ macro_rules! input {
 
 mod geometry;
 
-pub use geometry::{Point, Vector};
+pub use geometry::{Direction, Point, Vector};
