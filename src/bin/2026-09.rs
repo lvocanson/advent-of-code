@@ -1,3 +1,5 @@
+use aoc::Direction;
+
 fn main() {
     let input = aoc::input!();
     println!("Partial: {}", get_partial_repair_time(input));
@@ -45,22 +47,7 @@ fn get_full_repair_time(input: &str) -> usize {
 }
 
 #[derive(Copy, Clone, Debug, Eq, PartialEq)]
-enum Direction {
-    Above,
-    Below,
-    Left,
-    Right,
-}
-
-const DIRECTIONS: [Direction; 4] = [
-    Direction::Above,
-    Direction::Below,
-    Direction::Left,
-    Direction::Right,
-];
-
-#[derive(Copy, Clone, Debug, Eq, PartialEq)]
-struct RepairClue([Connection; DIRECTIONS.len()]);
+struct RepairClue([Connection; Direction::ALL.len()]);
 
 #[derive(Copy, Clone, Debug, Eq, PartialEq)]
 enum Trace {
@@ -91,45 +78,17 @@ struct Board {
     width: usize,
 }
 
-impl Direction {
-    fn rev(self) -> Self {
-        match self {
-            Direction::Above => Direction::Below,
-            Direction::Below => Direction::Above,
-            Direction::Left => Direction::Right,
-            Direction::Right => Direction::Left,
-        }
-    }
-
-    fn index(self) -> usize {
-        DIRECTIONS
-            .into_iter()
-            .position(|d| d == self)
-            .expect("DIRECTIONS is not exhaustive")
-    }
-
-    fn others(self) -> [Self; 3] {
-        use Direction::*;
-        match self {
-            Above => [Below, Left, Right],
-            Below => [Above, Left, Right],
-            Left => [Above, Below, Right],
-            Right => [Above, Below, Left],
-        }
-    }
-}
-
 impl RepairClue {
     fn none() -> Self {
-        Self([Connection::Possible; DIRECTIONS.len()])
+        Self([Connection::Possible; Direction::ALL.len()])
     }
 
     fn directional_clue(&self, direction: Direction) -> Connection {
-        self.0[direction.index()]
+        self.0[direction as usize]
     }
 
     fn directional_clue_mut(&mut self, direction: Direction) -> &mut Connection {
-        &mut self.0[direction.index()]
+        &mut self.0[direction as usize]
     }
 }
 
@@ -148,24 +107,24 @@ impl Trace {
     fn from_directions(first: Direction, second: Direction) -> Option<Self> {
         use Direction::*;
         match (first, second) {
-            (Above, Below) | (Below, Above) => Some(Trace::Vertical),
+            (Up, Down) | (Down, Up) => Some(Trace::Vertical),
             (Left, Right) | (Right, Left) => Some(Trace::Horizontal),
-            (Below, Right) | (Right, Below) => Some(Trace::BelowRight),
-            (Below, Left) | (Left, Below) => Some(Trace::BelowLeft),
-            (Above, Right) | (Right, Above) => Some(Trace::AboveRight),
-            (Above, Left) | (Left, Above) => Some(Trace::AboveLeft),
+            (Down, Right) | (Right, Down) => Some(Trace::BelowRight),
+            (Down, Left) | (Left, Down) => Some(Trace::BelowLeft),
+            (Up, Right) | (Right, Up) => Some(Trace::AboveRight),
+            (Up, Left) | (Left, Up) => Some(Trace::AboveLeft),
             _ => None, // first == second
         }
     }
 
     fn directions(self) -> [Direction; 2] {
         match self {
-            Trace::Vertical => [Direction::Above, Direction::Below],
+            Trace::Vertical => [Direction::Up, Direction::Down],
             Trace::Horizontal => [Direction::Left, Direction::Right],
-            Trace::BelowRight => [Direction::Below, Direction::Right],
-            Trace::BelowLeft => [Direction::Below, Direction::Left],
-            Trace::AboveRight => [Direction::Above, Direction::Right],
-            Trace::AboveLeft => [Direction::Above, Direction::Left],
+            Trace::BelowRight => [Direction::Down, Direction::Right],
+            Trace::BelowLeft => [Direction::Down, Direction::Left],
+            Trace::AboveRight => [Direction::Up, Direction::Right],
+            Trace::AboveLeft => [Direction::Up, Direction::Left],
         }
     }
 }
@@ -199,8 +158,8 @@ impl Board {
         let x = index % self.width;
         let y = index / self.width;
         match direction {
-            Direction::Above => (y > 0).then(|| index - self.width),
-            Direction::Below => (y + 1 < self.height()).then(|| index + self.width),
+            Direction::Up => (y > 0).then(|| index - self.width),
+            Direction::Down => (y + 1 < self.height()).then(|| index + self.width),
             Direction::Left => (x > 0).then(|| index - 1),
             Direction::Right => (x + 1 < self.width).then(|| index + 1),
         }
@@ -228,7 +187,7 @@ impl Board {
 
     fn deduce_trace(&self, index: usize) -> Option<Trace> {
         use Connection::*;
-        let mut connections = DIRECTIONS.map(|d| (self.connection(index, d), d));
+        let mut connections = Direction::ALL.map(|d| (self.connection(index, d), d));
         connections.sort_unstable_by_key(|&(c, _)| c);
         let (first, second) = match connections {
             [(Mandatory, a), (Mandatory, b), (third, _), _] => {
@@ -287,7 +246,7 @@ impl Board {
             return RepairClue::none();
         };
 
-        for &direction in &DIRECTIONS {
+        for &direction in &Direction::ALL {
             let clue = clue.directional_clue_mut(direction);
             *clue = self.connection(index, direction);
             if *clue == Connection::Possible
