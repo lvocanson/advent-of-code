@@ -17,11 +17,11 @@ fn main() {
 }
 
 fn distance_for(input: &str) -> usize {
-    waypoint_dist(input.chars().flat_map(Waypoint::new))
+    waypoint_dist(input.chars().filter_map(Waypoint::new))
 }
 
 fn furthest_swapping(input: &str) -> usize {
-    let mut input: Vec<Waypoint> = input.chars().flat_map(Waypoint::new).collect();
+    let mut input: Vec<Waypoint> = input.chars().filter_map(Waypoint::new).collect();
     input.sort_unstable_by_key(|&x| Reverse(Waypoint::Red.distance_to(x)));
     waypoint_dist(input.into_iter())
 }
@@ -49,14 +49,16 @@ impl Waypoint {
     }
 
     fn distance_to(self, next: Waypoint) -> usize {
-        let idx = |w| match w {
-            Waypoint::Red => 0,
-            Waypoint::Orange => 1,
-            Waypoint::Yellow => 2,
-            Waypoint::Green => 3,
-            Waypoint::Blue => 4,
-            Waypoint::Violet => 5,
-        };
+        fn idx(w: Waypoint) -> usize {
+            match w {
+                Waypoint::Red => 0,
+                Waypoint::Orange => 1,
+                Waypoint::Yellow => 2,
+                Waypoint::Green => 3,
+                Waypoint::Blue => 4,
+                Waypoint::Violet => 5,
+            }
+        }
         const MAX: usize = 6;
 
         let current = idx(self);

@@ -29,7 +29,7 @@ fn parse_map(input: &str) -> Map {
         }
 
         for (x, c) in line.chars().enumerate() {
-            let point = Point::new(x as isize, y as isize);
+            let point = Point::new(x.cast_signed(), y.cast_signed());
             match c {
                 '.' => paths.push(point),
                 '#' => {} // wall
@@ -228,7 +228,7 @@ impl Map {
     fn product_of_numbers_of_broadcast_shelter_instructions(&self) -> usize {
         self.0
             .iter()
-            .map(|r| r.number_of_broadcast_instructions())
+            .map(Region::number_of_broadcast_instructions)
             .product()
     }
 }

@@ -70,20 +70,15 @@ impl<T> Grid<T> {
     }
 
     pub fn index_to_point(&self, index: usize) -> Point {
-        let x = (index % self.width()) as isize;
-        let y = (index / self.width()) as isize;
-        debug_assert!(x >= 0 && y >= 0, "overflowing (grid is a huge single line)");
+        let x = isize::try_from(index % self.width()).expect("grid is a huge single line");
+        let y = isize::try_from(index / self.width()).expect("grid is a huge single column");
         Point::new(x, y)
     }
 
     pub fn point_to_index(&self, point: Point) -> Option<usize> {
-        let x = point.x as usize;
-        let y = point.y as usize;
-        if (0..self.width()).contains(&x) && (0..self.height()).contains(&y) {
-            Some(x + y * self.width())
-        } else {
-            None
-        }
+        let x = usize::try_from(point.x).ok()?;
+        let y = usize::try_from(point.y).ok()?;
+        (x < self.width() && y < self.height()).then(|| x + y * self.width())
     }
 
     pub fn neighbour(&self, point: Point, direction: Direction) -> Option<Point> {

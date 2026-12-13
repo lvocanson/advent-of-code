@@ -24,8 +24,7 @@ fn basement_pos(input: &str) -> usize {
             Some(*acc)
         })
         .position(|acc| acc < 0)
-        .map(|i| i + 1) // First index is 1
-        .unwrap_or(0)
+        .map_or(0, |i| i + 1) // First index is 1
 }
 
 #[cfg(test)]

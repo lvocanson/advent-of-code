@@ -132,7 +132,7 @@ impl Door {
 
 impl TravelCosts {
     fn new() -> Self {
-        Self(Default::default())
+        Self(HashMap::default())
     }
 
     fn set(&mut self, from: Door, to: Door, cost: usize) {
@@ -190,8 +190,8 @@ impl RoomDefinition {
     }
 
     fn mundane_opening(&self, direction: Direction) -> Point {
-        let last_idx = self.size() as isize - 1;
-        let middle = self.size() as isize / 2;
+        let last_idx = self.size().cast_signed() - 1;
+        let middle = (self.size() / 2).cast_signed();
         let point = match direction {
             Direction::Up => Point::new(middle, 0),
             Direction::Down => Point::new(middle, last_idx),
@@ -240,7 +240,7 @@ impl RoomDefinition {
 
 impl WorkshopSchematic {
     fn new() -> Self {
-        Default::default()
+        WorkshopSchematic::default()
     }
 
     fn add_room(
@@ -310,10 +310,6 @@ impl Workshop {
         self.rooms
             .iter()
             .map(|(&next_room, definition)| {
-                type Node = (usize, Door);
-                let prev_grid = definition.recursive();
-                debug_assert_eq!(prev_grid.width(), room_size);
-
                 fn intern(
                     node: Node,
                     ids: &mut HashMap<Node, usize>,
@@ -324,6 +320,10 @@ impl Workshop {
                         nodes.len() - 1
                     })
                 }
+
+                type Node = (usize, Door);
+                let prev_grid = definition.recursive();
+                debug_assert_eq!(prev_grid.width(), room_size);
 
                 let mut ids = HashMap::<Node, usize>::new();
                 let mut nodes: Vec<Node> = Vec::new();
@@ -350,8 +350,8 @@ impl Workshop {
                         }
                         None => {
                             let tile_idx = match rd.direction() {
-                                Direction::Up | Direction::Down => p.x as usize,
-                                Direction::Left | Direction::Right => p.y as usize,
+                                Direction::Up | Direction::Down => p.x.cast_unsigned(),
+                                Direction::Left | Direction::Right => p.y.cast_unsigned(),
                             };
                             let next_rd =
                                 Door::new(rd.direction(), tile_idx * prev_doors + rd.index());
@@ -522,14 +522,14 @@ Room \"2\":
 
     #[test]
     fn workshop_size_after_eight_expansions() {
-        assert_eq!(workshop(8).tile_grid_size(), 9765625);
+        assert_eq!(workshop(8).tile_grid_size(), 9_765_625);
     }
 
     #[test]
     fn steps_to_cross_after_eight_expansions() {
         assert_eq!(
             get_number_of_steps_to_cross_horizontally(EXAMPLE, RoomName('T'), 8),
-            19472200
+            19_472_200
         );
     }
 }

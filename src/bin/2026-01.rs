@@ -59,11 +59,11 @@ mod tests {
 
     #[test]
     fn three_most_common_example() {
-        assert_eq!(get_product_of_three_most_common(EXAMPLE), 186276);
+        assert_eq!(get_product_of_three_most_common(EXAMPLE), 186_276);
     }
 
     #[test]
     fn three_least_common_example() {
-        assert_eq!(get_product_of_three_least_common(EXAMPLE), 193050);
+        assert_eq!(get_product_of_three_least_common(EXAMPLE), 193_050);
     }
 }

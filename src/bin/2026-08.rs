@@ -14,7 +14,7 @@ fn find_password(input: &str) -> String {
 }
 
 fn find_actual_password(input: &str) -> String {
-    const PASSWORD_START_ADDITION: usize = 100000000000000;
+    const PASSWORD_START_ADDITION: usize = 100_000_000_000_000;
     let (seed, start, length) = parse_input(input).expect("invalid input");
     let start = start
         .checked_add(PASSWORD_START_ADDITION)

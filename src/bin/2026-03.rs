@@ -28,7 +28,7 @@ fn parse_corners(input: &str) -> HashSet<Point> {
             line.chars()
                 .enumerate()
                 .filter(|&(_, c)| c == '#')
-                .map(move |(x, _)| Point::new(x as isize, y as isize))
+                .map(move |(x, _)| Point::new(x.cast_signed(), y.cast_signed()))
         })
         .collect()
 }

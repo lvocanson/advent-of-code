@@ -13,3 +13,12 @@ thiserror = "2.0.21"
 
 [build-dependencies]
 ureq = "3.5.2"
+
+[workspace.lints.clippy]
+pedantic = { level = "warn", priority = -1 }
+must_use_candidate = "allow"
+return_self_not_must_use = "allow"
+single_match_else = "allow"
+
+[lints]
+workspace = true

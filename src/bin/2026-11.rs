@@ -28,8 +28,8 @@ fn parse_line(line: &str) -> Option<Instruction> {
         Condition::GreaterThan(value.parse().ok()?)
     };
     Some(Instruction {
-        value,
         kind,
+        value,
         condition,
     })
 }
@@ -209,8 +209,8 @@ acc = acc + -359";
 
     fn instruction(kind: InstructionKind, value: isize, condition: Condition) -> Instruction {
         Instruction {
-            value,
             kind,
+            value,
             condition,
         }
     }

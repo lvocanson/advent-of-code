@@ -20,26 +20,26 @@ fn parse_instructions(input: &str) -> Vec<Equation> {
         match words.as_slice() {
             [name, "is", "at", coords] => equations.push(Equation::new(
                 parse_location(name),
-                Instruction::At {
+                &Instruction::At {
                     point: parse_point(coords),
                 },
             )),
             [name, "is", offset, "from", from] => equations.push(Equation::new(
                 parse_location(name),
-                Instruction::From {
+                &Instruction::From {
                     from: parse_location(from),
                     offset: parse_vector(offset),
                 },
             )),
             [name, "is", "between", a, "and", b] => equations.push(Equation::new(
                 parse_location(name),
-                Instruction::Between {
+                &Instruction::Between {
                     a: parse_location(a),
                     b: parse_location(b),
                 },
             )),
             _ => panic!("invalid instruction line"),
-        };
+        }
     }
     equations
 }
@@ -117,8 +117,8 @@ impl Location {
 }
 
 impl Equation {
-    fn new(location: Location, instruction: Instruction) -> Self {
-        match instruction {
+    fn new(location: Location, instruction: &Instruction) -> Self {
+        match *instruction {
             Instruction::At { point } => {
                 let mut terms = HashMap::with_capacity(1);
                 terms.insert(location, 1);
@@ -211,6 +211,8 @@ impl Display for Location {
             }
             let n = n - 1;
             write_digits(n / 26, f)?;
+
+            #[expect(clippy::cast_possible_truncation, reason = "n % 26 < 26")]
             f.write_char(char::from(b'A' + (n % 26) as u8))
         }
         write_digits(self.0.get(), f)

@@ -1,4 +1,4 @@
-use aoc::{Point, Vector};
+use aoc::Point;
 use std::collections::HashMap;
 use std::collections::hash_map::Entry;
 use std::num::NonZeroUsize;
@@ -76,7 +76,7 @@ impl InstructionManual {
             .or_default()
             .iter_mut()
             .find(|opt| opt.is_none() || **opt == Some(to))
-            .expect("max capacity exceeded") = Some(to)
+            .expect("max capacity exceeded") = Some(to);
     }
 
     fn connections_from(&self, from: Light) -> impl Iterator<Item = Light> {
@@ -105,7 +105,7 @@ impl InstructionManual {
 
     fn get_corners(&self) -> [Light; 4] {
         let mut corners = Vec::<Light>::with_capacity(4);
-        for (&l, conn) in self.0.iter() {
+        for (&l, conn) in &self.0 {
             if conn.iter().filter(|opt| opt.is_some()).count() == 2 {
                 corners.push(l);
             }
@@ -151,18 +151,8 @@ impl InstructionManual {
             // <=>
             let y = (bl + al - ab) / 2;
             let x = al - y;
-            Point::new(x as isize, y as isize)
+            Point::new(x.cast_signed(), y.cast_signed())
         };
-
-        fn orient(mut v: Vector, rotations: u8, flipped: bool) -> Vector {
-            if flipped {
-                v = v.flip_horizontally();
-            }
-            for _ in 0..rotations {
-                v = v.rotate_clockwise();
-            }
-            v
-        }
 
         let [a1, a2, a3] = anchors;
         let [l1, l2, l3] = [
@@ -174,7 +164,16 @@ impl InstructionManual {
 
         for flipped in [false, true] {
             for rotations in 0..4 {
-                let world = |p: Point| a1 + orient(p - l1, rotations, flipped);
+                let world = |p: Point| {
+                    let mut v = p - l1;
+                    if flipped {
+                        v = v.flip_horizontally();
+                    }
+                    for _ in 0..rotations {
+                        v = v.rotate_clockwise();
+                    }
+                    a1 + v
+                };
                 if world(l2) == a2 && world(l3) == a3 {
                     return world(local_coords(light));
                 }

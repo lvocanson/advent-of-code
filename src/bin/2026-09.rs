@@ -27,7 +27,7 @@ fn parse_board(input: &str) -> Board {
         if width == 0 {
             width = line.len();
         } else {
-            assert_eq!(width, line.len(), "input is not a rectangular board")
+            assert_eq!(width, line.len(), "input is not a rectangular board");
         }
         tiles.extend(line.chars().map(parse_tile));
     }
@@ -83,7 +83,7 @@ impl RepairClue {
         Self([Connection::Possible; Direction::ALL.len()])
     }
 
-    fn directional_clue(&self, direction: Direction) -> Connection {
+    fn directional_clue(self, direction: Direction) -> Connection {
         self.0[direction as usize]
     }
 
@@ -105,7 +105,7 @@ impl Trace {
     }
 
     fn from_directions(first: Direction, second: Direction) -> Option<Self> {
-        use Direction::*;
+        use Direction::{Down, Left, Right, Up};
         match (first, second) {
             (Up, Down) | (Down, Up) => Some(Trace::Vertical),
             (Left, Right) | (Right, Left) => Some(Trace::Horizontal),
@@ -186,7 +186,7 @@ impl Board {
     }
 
     fn deduce_trace(&self, index: usize) -> Option<Trace> {
-        use Connection::*;
+        use Connection::{Impossible, Mandatory, Possible};
         let mut connections = Direction::ALL.map(|d| (self.connection(index, d), d));
         connections.sort_unstable_by_key(|&(c, _)| c);
         let (first, second) = match connections {
@@ -375,12 +375,12 @@ LJLJL----J";
 
     #[test]
     fn print_time_small_repaired() {
-        assert_eq!(parse_board(SMALL_REPAIRED).print_time(), 290521);
+        assert_eq!(parse_board(SMALL_REPAIRED).print_time(), 290_521);
     }
 
     #[test]
     fn print_time_large_repaired() {
-        assert_eq!(parse_board(LARGE_REPAIRED).print_time(), 1853455);
+        assert_eq!(parse_board(LARGE_REPAIRED).print_time(), 1_853_455);
     }
 
     #[test]
@@ -400,22 +400,22 @@ LJLJL----J";
 
     #[test]
     fn repair_time_small() {
-        assert_eq!(get_partial_repair_time(SMALL_DAMAGED), 290521);
+        assert_eq!(get_partial_repair_time(SMALL_DAMAGED), 290_521);
     }
 
     #[test]
     fn repair_time_large() {
-        assert_eq!(get_partial_repair_time(LARGE_DAMAGED), 1853455);
+        assert_eq!(get_partial_repair_time(LARGE_DAMAGED), 1_853_455);
     }
 
     #[test]
     fn print_time_small_full_repaired() {
-        assert_eq!(parse_board(SMALL_FULL_REPAIRED).print_time(), 662985);
+        assert_eq!(parse_board(SMALL_FULL_REPAIRED).print_time(), 662_985);
     }
 
     #[test]
     fn print_time_large_full_repaired() {
-        assert_eq!(parse_board(LARGE_FULL_REPAIRED).print_time(), 2663193);
+        assert_eq!(parse_board(LARGE_FULL_REPAIRED).print_time(), 2_663_193);
     }
 
     #[test]
@@ -435,11 +435,11 @@ LJLJL----J";
 
     #[test]
     fn full_repair_time_small() {
-        assert_eq!(get_full_repair_time(SMALL_DAMAGED), 662985);
+        assert_eq!(get_full_repair_time(SMALL_DAMAGED), 662_985);
     }
 
     #[test]
     fn full_repair_time_large() {
-        assert_eq!(get_full_repair_time(LARGE_DAMAGED), 2663193);
+        assert_eq!(get_full_repair_time(LARGE_DAMAGED), 2_663_193);
     }
 }

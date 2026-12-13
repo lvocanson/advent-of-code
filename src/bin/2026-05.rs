@@ -19,15 +19,15 @@ fn sum_combinations_of_at_most_three_presses(input: &str) -> usize {
     let display = 0;
     numbers.insert(display);
 
-    for button in buttons.iter() {
+    for button in &buttons {
         let display = button.press(display);
         numbers.insert(display);
 
-        for button in buttons.iter() {
+        for button in &buttons {
             let display = button.press(display);
             numbers.insert(display);
 
-            for button in buttons.iter() {
+            for button in &buttons {
                 let display = button.press(display);
                 numbers.insert(display);
             }
@@ -38,14 +38,14 @@ fn sum_combinations_of_at_most_three_presses(input: &str) -> usize {
 }
 
 fn sum_combinations_of_any_number_of_presses(input: &str) -> usize {
-    let buttons = parse_buttons(input);
     const MAX_DISPLAY: usize = 9999;
+    let buttons = parse_buttons(input);
     let mut numbers = [false; MAX_DISPLAY + 1];
     let mut dfs_nums = vec![0];
     let mut sum = 0;
 
     while let Some(n) = dfs_nums.pop() {
-        for button in buttons.iter() {
+        for button in &buttons {
             let result = button.press(n);
             if result <= MAX_DISPLAY && !numbers[result] {
                 numbers[result] = true;
@@ -193,7 +193,7 @@ mod tests {
     fn sum_of_any_example() {
         assert_eq!(
             sum_combinations_of_any_number_of_presses("[9] [*9] [/2] [1->9] [oct] [bksp]"),
-            35332647
+            35_332_647
         );
     }
 }

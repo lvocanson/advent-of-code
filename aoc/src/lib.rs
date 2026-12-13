@@ -1,5 +1,7 @@
 //! Code shared by all the solutions.
 
+#![allow(clippy::missing_errors_doc, clippy::missing_panics_doc)]
+
 /// Expands to the puzzle input of the binary being compiled, as a
 /// `&'static str` embedded at compile time.
 ///

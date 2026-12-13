@@ -13,7 +13,7 @@ fn main() {
 }
 
 fn parse(input: &str) -> impl Iterator<Item = Box> {
-    input.split_whitespace().flat_map(|s| s.parse())
+    input.split_whitespace().flat_map(str::parse)
 }
 
 struct Box {

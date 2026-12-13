@@ -63,7 +63,7 @@ impl Barcode {
         for m in 1..self.len() {
             let mut barcode = Vec::with_capacity(m);
             for i in 0..m {
-                barcode.push(self.first_legible_color(i, m))
+                barcode.push(self.first_legible_color(i, m));
             }
 
             let barcode = Barcode(barcode.into_boxed_slice());
@@ -87,7 +87,7 @@ impl Barcode {
             .skip(start)
             .step_by(step)
             .find(|c| c.is_legible())
-            .cloned()
+            .copied()
             .unwrap_or(Color::Illegible)
     }
 }
