@@ -77,15 +77,13 @@ enum Tile {
 type MundaneRoom = SquareGrid<Tile>;
 type RecursiveRoom = SquareGrid<RoomName>;
 
-struct MundaneTravelCosts([[Option<usize>; Direction::ALL.len() - 1]; Direction::ALL.len()]);
-
 #[derive(Copy, Clone, Debug, Eq, PartialEq, Hash)]
-struct RecursiveDoor {
+struct Door {
     direction: Direction,
     index: usize, // from top or left
 }
 
-struct RecursiveTravelCosts(HashMap<(RecursiveDoor, RecursiveDoor), usize>);
+struct TravelCosts(HashMap<(Door, Door), usize>);
 
 #[derive(Clone, Debug)]
 struct RoomDefinition {
@@ -114,25 +112,7 @@ impl Tile {
     }
 }
 
-impl MundaneTravelCosts {
-    fn new() -> Self {
-        Self(Default::default())
-    }
-
-    fn from_to_idx(from: Direction, to: Direction) -> Option<usize> {
-        from.others().iter().position(|&d| d == to)
-    }
-
-    fn get(&self, from: Direction, to: Direction) -> Option<usize> {
-        Self::from_to_idx(from, to).and_then(|idx| self.0[from as usize][idx])
-    }
-
-    fn set(&mut self, from: Direction, to: Direction, cost: usize) {
-        self.0[from as usize][Self::from_to_idx(from, to).expect("from != to")] = Some(cost);
-    }
-}
-
-impl RecursiveDoor {
+impl Door {
     fn new(direction: Direction, index: usize) -> Self {
         Self { direction, index }
     }
@@ -150,45 +130,28 @@ impl RecursiveDoor {
     }
 }
 
-impl RecursiveTravelCosts {
+impl TravelCosts {
     fn new() -> Self {
         Self(Default::default())
     }
 
-    fn from_mundane(travel_cost: MundaneTravelCosts) -> Self {
-        let mut c = Self(HashMap::with_capacity(
-            Direction::ALL.len() * (Direction::ALL.len() - 1),
-        ));
-        for from in Direction::ALL {
-            for to in from.others() {
-                if let Some(cost) = travel_cost.get(from, to) {
-                    c.set(RecursiveDoor::new(from, 0), RecursiveDoor::new(to, 0), cost);
-                }
-            }
-        }
-        c
+    fn set(&mut self, from: Door, to: Door, cost: usize) {
+        self.0
+            .entry((from, to))
+            .and_modify(|c| *c = (*c).min(cost))
+            .or_insert(cost);
     }
 
-    fn set(&mut self, from: RecursiveDoor, to: RecursiveDoor, cost: usize) {
-        match self.0.entry((from, to)) {
-            Entry::Occupied(mut e) => {
-                let min = e.get().min(&cost);
-                e.insert(*min);
-            }
-            Entry::Vacant(e) => {
-                e.insert(cost);
-            }
-        }
-    }
-
-    fn iter(&self) -> impl Iterator<Item = (RecursiveDoor, RecursiveDoor, usize)> {
+    fn iter(&self) -> impl Iterator<Item = (Door, Door, usize)> {
         self.0.iter().map(|(&(f, t), &c)| (f, t, c))
     }
 
     fn get_shortest(&self, from: Direction, to: Direction) -> Option<usize> {
         self.0
             .iter()
-            .filter_map(|((f, t), cost)| (f.direction == from && t.direction == to).then_some(cost))
+            .filter_map(|((f, t), cost)| {
+                (f.direction() == from && t.direction() == to).then_some(cost)
+            })
             .min()
             .copied()
     }
@@ -215,11 +178,11 @@ impl RoomDefinition {
     }
 
     fn recursive_deployment_deps(&self) -> impl Iterator<Item = RoomName> + use<> {
-        let mut seen = HashSet::new();
-        for &name in self.recursive().iter() {
-            seen.insert(name);
-        }
-        seen.into_iter()
+        self.recursive()
+            .iter()
+            .copied()
+            .collect::<HashSet<_>>()
+            .into_iter()
     }
 
     fn mundane(&self) -> &MundaneRoom {
@@ -235,13 +198,13 @@ impl RoomDefinition {
             Direction::Left => Point::new(0, middle),
             Direction::Right => Point::new(last_idx, middle),
         };
-        debug_assert!(self.mundane()[point].is_walkable());
-        debug_assert_eq!(self.mundane().neighbour(point, direction), None);
+        assert!(self.mundane()[point].is_walkable());
+        assert!(self.mundane().neighbour(point, direction).is_none());
         point
     }
 
-    fn mundane_travel_cost(&self) -> MundaneTravelCosts {
-        let mut travel_cost = MundaneTravelCosts::new();
+    fn mundane_travel_cost(&self) -> TravelCosts {
+        let mut travel_cost = TravelCosts::new();
         for from in Direction::ALL {
             let beg = self.mundane_opening(from);
 
@@ -251,15 +214,14 @@ impl RoomDefinition {
             bfs.push_back(beg);
 
             while let Some(p) = bfs.pop_front() {
-                for d in Direction::ALL {
-                    if let Some(n) = self.mundane().neighbour(p, d)
+                let cost = costs[&p] + 1;
+                for direction in Direction::ALL {
+                    if let Some(n) = self.mundane().neighbour(p, direction)
                         && self.mundane()[n].is_walkable()
+                        && let Entry::Vacant(e) = costs.entry(n)
                     {
-                        let c = costs[&p] + 1;
-                        if let Entry::Vacant(e) = costs.entry(n) {
-                            bfs.push_back(n);
-                            e.insert(c);
-                        }
+                        bfs.push_back(n);
+                        e.insert(cost);
                     }
                 }
             }
@@ -267,7 +229,7 @@ impl RoomDefinition {
             for to in from.others() {
                 let end = self.mundane_opening(to);
                 if let Some(&c) = costs.get(&end) {
-                    travel_cost.set(from, to, c);
+                    travel_cost.set(Door::new(from, 0), Door::new(to, 0), c);
                 }
             }
         }
@@ -305,6 +267,10 @@ impl WorkshopSchematic {
         let mut rooms = HashMap::with_capacity(self.rooms.len());
         deps.push(instance);
         while let Some(dep) = deps.pop() {
+            if rooms.contains_key(&dep) {
+                continue;
+            }
+
             let room = self.rooms.get(&dep)?;
             rooms.insert(dep, room.clone());
             deps.extend(
@@ -326,38 +292,25 @@ impl Workshop {
         self.rooms[&self.instance].size()
     }
 
-    fn _room_grid_size_at(&self, expansion: u32) -> usize {
-        self.room_size().pow(expansion + 1)
-    }
-
-    fn _tile_grid_size_at(&self, expansion: u32) -> usize {
-        self.room_size().pow(expansion + 2)
-    }
-
-    fn no_recurse_travel_costs(&self) -> HashMap<RoomName, RecursiveTravelCosts> {
+    fn no_recurse_travel_costs(&self) -> HashMap<RoomName, TravelCosts> {
         self.rooms
             .iter()
-            .map(|(&name, definition)| {
-                (
-                    name,
-                    RecursiveTravelCosts::from_mundane(definition.mundane_travel_cost()),
-                )
-            })
+            .map(|(&name, definition)| (name, definition.mundane_travel_cost()))
             .collect()
     }
 
     fn next_recurse_travel_costs(
         &self,
-        prev_costs: &HashMap<RoomName, RecursiveTravelCosts>,
+        prev_costs: &HashMap<RoomName, TravelCosts>,
         prev_expansion: u32,
-    ) -> HashMap<RoomName, RecursiveTravelCosts> {
+    ) -> HashMap<RoomName, TravelCosts> {
         let room_size = self.room_size();
         let prev_doors = room_size.pow(prev_expansion);
 
         self.rooms
             .iter()
             .map(|(&next_room, definition)| {
-                type Node = (usize, RecursiveDoor);
+                type Node = (usize, Door);
                 let prev_grid = definition.recursive();
                 debug_assert_eq!(prev_grid.width(), room_size);
 
@@ -385,17 +338,7 @@ impl Workshop {
                     }
                 }
 
-                for (u, &(i, rd)) in nodes.iter().enumerate() {
-                    let p = prev_grid.index_to_point(i);
-                    if let Some(n) = prev_grid.neighbour(p, rd.direction()) {
-                        let j = prev_grid.point_to_index(n).expect("n is neighbour");
-                        if let Some(&v) = ids.get(&(j, rd.opposite())) {
-                            adj[u].push((v, 1)); // Step into neighbour costs 1
-                        }
-                    }
-                }
-
-                let mut doors: Vec<(RecursiveDoor, usize)> = Vec::new();
+                let mut doors: Vec<(Door, usize)> = Vec::new();
                 for (u, &(i, rd)) in nodes.iter().enumerate() {
                     let p = prev_grid.index_to_point(i);
                     match prev_grid.neighbour(p, rd.direction()) {
@@ -410,16 +353,14 @@ impl Workshop {
                                 Direction::Up | Direction::Down => p.x as usize,
                                 Direction::Left | Direction::Right => p.y as usize,
                             };
-                            let next_rd = RecursiveDoor::new(
-                                rd.direction(),
-                                tile_idx * prev_doors + rd.index(),
-                            );
+                            let next_rd =
+                                Door::new(rd.direction(), tile_idx * prev_doors + rd.index());
                             doors.push((next_rd, u));
                         }
                     }
                 }
 
-                let mut next_costs = RecursiveTravelCosts::new();
+                let mut next_costs = TravelCosts::new();
                 let mut dist = vec![usize::MAX; adj.len()];
                 let mut heap = BinaryHeap::new();
                 for &(from, src) in &doors {
@@ -450,10 +391,7 @@ impl Workshop {
             .collect()
     }
 
-    fn recursive_travel_costs_at(
-        &self,
-        expansions: u32,
-    ) -> HashMap<RoomName, RecursiveTravelCosts> {
+    fn recursive_travel_costs_at(&self, expansions: u32) -> HashMap<RoomName, TravelCosts> {
         let mut travel_costs = self.no_recurse_travel_costs();
         for i in 0..=expansions {
             travel_costs = self.next_recurse_travel_costs(&travel_costs, i);
@@ -464,17 +402,12 @@ impl Workshop {
 
 // fully expanded
 impl Workshop {
-    // The workshop is a square grid of rooms whose dimensions are rooms() x rooms()
-    fn _room_grid_size(&self) -> usize {
-        self._room_grid_size_at(self.expansions)
+    #[cfg(test)]
+    fn tile_grid_size(&self) -> usize {
+        self.room_size().pow(self.expansions + 2)
     }
 
-    // The workshop is a square grid of tiles whose dimensions are size() x size()
-    fn _tile_grid_size(&self) -> usize {
-        self._tile_grid_size_at(self.expansions)
-    }
-
-    fn recursive_travel_costs(&self) -> RecursiveTravelCosts {
+    fn recursive_travel_costs(&self) -> TravelCosts {
         self.recursive_travel_costs_at(self.expansions)
             .remove(&self.instance)
             .expect("instance is not in rooms")
@@ -579,17 +512,17 @@ Room \"2\":
 
     #[test]
     fn workshop_size_without_expansion() {
-        assert_eq!(workshop(0)._tile_grid_size(), 25);
+        assert_eq!(workshop(0).tile_grid_size(), 25);
     }
 
     #[test]
     fn workshop_size_after_one_expansion() {
-        assert_eq!(workshop(1)._tile_grid_size(), 125);
+        assert_eq!(workshop(1).tile_grid_size(), 125);
     }
 
     #[test]
     fn workshop_size_after_eight_expansions() {
-        assert_eq!(workshop(8)._tile_grid_size(), 9765625);
+        assert_eq!(workshop(8).tile_grid_size(), 9765625);
     }
 
     #[test]
