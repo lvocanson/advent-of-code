@@ -1,4 +1,4 @@
-use std::ops::{Add, AddAssign, Div, Mul, Neg, Sub};
+use std::ops::{Add, AddAssign, Div, Mul, Neg, Rem, Sub};
 
 #[derive(Copy, Clone, Debug, Default, Eq, PartialEq, Ord, PartialOrd, Hash)]
 pub struct Point {
@@ -194,6 +194,17 @@ impl Div<isize> for Vector {
         Vector {
             dx: self.dx / rhs,
             dy: self.dy / rhs,
+        }
+    }
+}
+
+impl Rem<isize> for Vector {
+    type Output = Vector;
+
+    fn rem(self, rhs: isize) -> Self::Output {
+        Vector {
+            dx: self.dx % rhs,
+            dy: self.dy % rhs,
         }
     }
 }

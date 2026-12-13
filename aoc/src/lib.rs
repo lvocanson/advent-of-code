@@ -18,5 +18,7 @@ macro_rules! input {
 }
 
 mod geometry;
+mod grid;
 
 pub use geometry::{Direction, Point, Vector};
+pub use grid::{Grid, SquareGrid};
