@@ -1,6 +1,6 @@
 use crate::{Direction, Point};
 use std::fmt::{Debug, Display, Formatter};
-use std::ops::{Deref, Index, IndexMut};
+use std::ops::{Deref, Index, IndexMut, Not};
 use std::str::FromStr;
 use std::{fmt, slice};
 
@@ -92,8 +92,8 @@ impl<T> Grid<T> {
         match direction {
             Direction::Up => index.checked_sub(width),
             Direction::Down => Some(index + width).filter(|&i| i < self.size()),
-            Direction::Left => index.is_multiple_of(width).then(|| index - 1),
-            Direction::Right => (index + 1).is_multiple_of(width).then(|| index + 1),
+            Direction::Left => index.is_multiple_of(width).not().then(|| index - 1),
+            Direction::Right => (index + 1).is_multiple_of(width).not().then(|| index + 1),
         }
     }
 
