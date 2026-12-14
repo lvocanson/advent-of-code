@@ -62,15 +62,20 @@ fn main() {
     }
 }
 
-/// The puzzles that have a `YYYY-DD.rs` file in `bin_dir`, in order.
+/// The puzzles that have a `YYYY-DD.rs` or `YYYY-DD/main.rs` file in `bin_dir`, in order.
 fn puzzles(bin_dir: &Path, inputs_dir: &Path) -> Vec<Puzzle> {
     let Ok(entries) = fs::read_dir(bin_dir) else {
         return Vec::new();
     };
     let mut puzzles: Vec<Puzzle> = entries
         .filter_map(|entry| {
-            let file_name = entry.ok()?.file_name().into_string().ok()?;
-            let name = file_name.strip_suffix(".rs")?;
+            let entry = entry.ok()?;
+            let file_name = entry.file_name().into_string().ok()?;
+            let name = match file_name.strip_suffix(".rs") {
+                Some(name) => name,
+                None if entry.path().join("main.rs").is_file() => &file_name,
+                None => return None,
+            };
             let (year, day) = name.split_once('-')?;
             Some(Puzzle {
                 year: year.parse().ok()?,
