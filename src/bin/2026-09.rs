@@ -1,11 +1,11 @@
-use aoc::Direction;
+use aoc::{Direction, DirectionMap};
 
 aoc::main!(partial_repair_time, full_repair_time);
 
 fn parse_tile(tile: char) -> Tile {
     match tile {
         '#' => Tile::Obstruction,
-        '.' => Tile::Damaged(RepairClue::none()),
+        '.' => Tile::Damaged(DirectionMap::splat(Connection::Possible)),
         '|' => Tile::Trace(Trace::Vertical),
         '-' => Tile::Trace(Trace::Horizontal),
         'F' => Tile::Trace(Trace::BelowRight),
@@ -43,9 +43,6 @@ fn full_repair_time(input: &str) -> usize {
 }
 
 #[derive(Copy, Clone, Debug, Eq, PartialEq)]
-struct RepairClue([Connection; Direction::ALL.len()]);
-
-#[derive(Copy, Clone, Debug, Eq, PartialEq)]
 enum Trace {
     Vertical,
     Horizontal,
@@ -58,7 +55,7 @@ enum Trace {
 #[derive(Copy, Clone, Debug, Eq, PartialEq)]
 enum Tile {
     Obstruction,
-    Damaged(RepairClue),
+    Damaged(DirectionMap<Connection>),
     Trace(Trace),
 }
 
@@ -72,20 +69,6 @@ enum Connection {
 struct Board {
     tiles: Vec<Tile>,
     width: usize,
-}
-
-impl RepairClue {
-    fn none() -> Self {
-        Self([Connection::Possible; Direction::ALL.len()])
-    }
-
-    fn directional_clue(self, direction: Direction) -> Connection {
-        self.0[direction as usize]
-    }
-
-    fn directional_clue_mut(&mut self, direction: Direction) -> &mut Connection {
-        &mut self.0[direction as usize]
-    }
 }
 
 impl Trace {
@@ -163,7 +146,7 @@ impl Board {
 
     fn connection(&self, index: usize, direction: Direction) -> Connection {
         if let Tile::Damaged(clue) = self.tiles[index] {
-            let clue = clue.directional_clue(direction);
+            let clue = clue[direction];
             if clue != Connection::Possible {
                 return clue;
             }
@@ -173,7 +156,7 @@ impl Board {
             return Connection::Impossible;
         };
         match self.tiles[neighbour] {
-            Tile::Damaged(clue) => clue.directional_clue(direction.rev()),
+            Tile::Damaged(clue) => clue[direction],
             Tile::Trace(trace) if trace.directions().contains(&direction.rev()) => {
                 Connection::Mandatory
             }
@@ -237,20 +220,19 @@ impl Board {
             .copied()
     }
 
-    fn find_clue(&self, index: usize) -> RepairClue {
+    fn find_clue(&self, index: usize) -> DirectionMap<Connection> {
         let Tile::Damaged(mut clue) = self.tiles[index] else {
-            return RepairClue::none();
+            return DirectionMap::splat(Connection::Possible);
         };
 
         for &direction in &Direction::ALL {
-            let clue = clue.directional_clue_mut(direction);
-            *clue = self.connection(index, direction);
-            if *clue == Connection::Possible
+            clue[direction] = self.connection(index, direction);
+            if clue[direction] == Connection::Possible
                 && let Some(i) = self.get_neighbour_index(index, direction)
                 && index == self.follow_mandatory(i, direction)
             {
                 // Close the circuit too early
-                *clue = Connection::Impossible;
+                clue[direction] = Connection::Impossible;
             }
         }
 

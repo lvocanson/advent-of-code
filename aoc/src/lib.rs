@@ -7,5 +7,5 @@ mod geometry;
 mod grid;
 
 pub use framework::PuzzleAnswer;
-pub use geometry::{Direction, Point, Vector};
+pub use geometry::{Direction, DirectionMap, Point, Vector};
 pub use grid::{Grid, SquareGrid};

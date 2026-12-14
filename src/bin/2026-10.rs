@@ -1,4 +1,4 @@
-use aoc::{Direction, Point};
+use aoc::{Direction, DirectionMap, Point};
 use std::cmp::Reverse;
 use std::collections::{BinaryHeap, HashMap, HashSet};
 
@@ -47,7 +47,7 @@ fn product_of_broadcast_instructions(input: &str) -> usize {
 
 #[derive(Clone)]
 struct PathNode {
-    neighbours: [Option<usize>; Direction::ALL.len()],
+    neighbours: DirectionMap<Option<usize>>,
     distance: usize,
     to_shelter: Option<Direction>,
 }
@@ -70,7 +70,7 @@ impl Area {
     }
 
     fn neighbour(&self, index: usize, direction: Direction) -> Option<usize> {
-        self.path[index].neighbours[direction as usize]
+        self.path[index].neighbours[direction]
     }
 
     fn distance_to_shelter(&self, index: usize) -> usize {
@@ -116,7 +116,7 @@ impl Region {
                 PathNode {
                     to_shelter: None,
                     distance: 0,
-                    neighbours: Default::default(),
+                    neighbours: DirectionMap::default(),
                 },
             );
             let mut index = 0;
@@ -132,12 +132,12 @@ impl Region {
                             .or_insert_with(|| {
                                 points.push(n);
                                 PathNode {
-                                    neighbours: Default::default(),
+                                    neighbours: DirectionMap::default(),
                                     distance,
                                     to_shelter: Some(dir.rev()),
                                 }
                             })
-                            .neighbours[dir.rev() as usize] = Some(index);
+                            .neighbours[dir.rev()] = Some(index);
                     }
                 }
                 index += 1;

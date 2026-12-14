@@ -338,18 +338,18 @@ impl Workshop {
 
                 let mut doors: Vec<(Door, usize)> = Vec::new();
                 for (u, &(i, rd)) in nodes.iter().enumerate() {
-                    let p = prev_grid.index_to_point(i);
-                    match prev_grid.neighbour(p, rd.direction()) {
+                    match prev_grid.neighbour_index(i, rd.direction()) {
                         Some(n) => {
-                            let j = prev_grid.point_to_index(n).expect("n is neighbour");
-                            if let Some(&v) = ids.get(&(j, rd.opposite())) {
+                            if let Some(&v) = ids.get(&(n, rd.opposite())) {
                                 adj[u].push((v, 1)); // Step into neighbour costs 1
                             }
                         }
                         None => {
-                            let tile_idx = match rd.direction() {
-                                Direction::Up | Direction::Down => p.x.cast_unsigned(),
-                                Direction::Left | Direction::Right => p.y.cast_unsigned(),
+                            let p = prev_grid.index_to_point(i);
+                            let tile_idx = if rd.direction().is_vertical() {
+                                p.x.cast_unsigned()
+                            } else {
+                                p.y.cast_unsigned()
                             };
                             let next_rd =
                                 Door::new(rd.direction(), tile_idx * prev_doors + rd.index());

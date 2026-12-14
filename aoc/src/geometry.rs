@@ -1,5 +1,5 @@
 use crate::PuzzleAnswer;
-use std::ops::{Add, AddAssign, Div, Mul, Neg, Rem, Sub};
+use std::ops::{Add, AddAssign, Div, Index, IndexMut, Mul, Neg, Rem, Sub};
 
 #[derive(Copy, Clone, Debug, Default, Eq, PartialEq, Ord, PartialOrd, Hash)]
 pub struct Point {
@@ -20,6 +20,9 @@ pub enum Direction {
     Left,
     Right,
 }
+
+#[derive(Copy, Clone, Debug, Default, Eq, PartialEq, Hash)]
+pub struct DirectionMap<T>([T; Direction::ALL.len()]);
 
 impl Point {
     pub const ORIGIN: Self = Self { x: 0, y: 0 };
@@ -76,7 +79,7 @@ impl Vector {
 impl Direction {
     pub const ALL: [Self; 4] = [Self::Up, Self::Down, Self::Left, Self::Right];
 
-    pub fn to_unit_vector(self) -> Vector {
+    pub const fn to_unit_vector(self) -> Vector {
         match self {
             Self::Up => Vector::UP,
             Self::Down => Vector::DOWN,
@@ -85,7 +88,7 @@ impl Direction {
         }
     }
 
-    pub fn rev(self) -> Self {
+    pub const fn rev(self) -> Self {
         match self {
             Self::Up => Self::Down,
             Self::Down => Self::Up,
@@ -94,13 +97,41 @@ impl Direction {
         }
     }
 
-    pub fn others(self) -> [Self; 3] {
+    pub const fn others(self) -> [Self; 3] {
         match self {
             Self::Up => [Self::Down, Self::Left, Self::Right],
             Self::Down => [Self::Up, Self::Left, Self::Right],
             Self::Left => [Self::Up, Self::Down, Self::Right],
             Self::Right => [Self::Up, Self::Down, Self::Left],
         }
+    }
+
+    pub const fn is_vertical(self) -> bool {
+        match self {
+            Direction::Up | Direction::Down => true,
+            Direction::Left | Direction::Right => false,
+        }
+    }
+
+    pub const fn is_horizontal(self) -> bool {
+        !self.is_vertical()
+    }
+}
+
+impl<T> DirectionMap<T> {
+    pub const fn new(map: [T; Direction::ALL.len()]) -> Self {
+        Self(map)
+    }
+
+    pub const fn splat(value: T) -> Self
+    where
+        T: Copy,
+    {
+        Self([value; Direction::ALL.len()])
+    }
+
+    pub fn from_fn(mut f: impl FnMut(Direction) -> T) -> Self {
+        Self(Direction::ALL.map(&mut f))
     }
 }
 
@@ -238,6 +269,20 @@ impl Neg for Direction {
 
     fn neg(self) -> Self::Output {
         self.rev()
+    }
+}
+
+impl<T> Index<Direction> for DirectionMap<T> {
+    type Output = T;
+
+    fn index(&self, index: Direction) -> &Self::Output {
+        &self.0[index as usize]
+    }
+}
+
+impl<T> IndexMut<Direction> for DirectionMap<T> {
+    fn index_mut(&mut self, index: Direction) -> &mut Self::Output {
+        &mut self.0[index as usize]
     }
 }
 

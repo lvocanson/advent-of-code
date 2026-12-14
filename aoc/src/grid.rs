@@ -78,12 +78,23 @@ impl<T> Grid<T> {
     pub fn point_to_index(&self, point: Point) -> Option<usize> {
         let x = usize::try_from(point.x).ok()?;
         let y = usize::try_from(point.y).ok()?;
-        (x < self.width() && y < self.height()).then(|| x + y * self.width())
+        let index = x + y * self.width();
+        (x < self.width() && index < self.size()).then_some(index)
     }
 
     pub fn neighbour(&self, point: Point, direction: Direction) -> Option<Point> {
         let neighbour = point + direction.into();
-        (self.point_to_index(neighbour)? < self.size()).then_some(neighbour)
+        self.point_to_index(neighbour).map(|_| neighbour)
+    }
+
+    pub fn neighbour_index(&self, index: usize, direction: Direction) -> Option<usize> {
+        let width = self.width();
+        match direction {
+            Direction::Up => index.checked_sub(width),
+            Direction::Down => Some(index + width).filter(|&i| i < self.size()),
+            Direction::Left => index.is_multiple_of(width).then(|| index - 1),
+            Direction::Right => (index + 1).is_multiple_of(width).then(|| index + 1),
+        }
     }
 
     pub fn iter(&self) -> slice::Iter<'_, T> {
