@@ -1,19 +1,15 @@
 use std::num::NonZeroUsize;
 
-fn main() {
-    let input = aoc::input!();
-    println!("Password: {}", find_password(input));
-    println!("Actual: {}", find_actual_password(input));
-}
+aoc::main!(password, actual_password);
 
-fn find_password(input: &str) -> String {
+fn password(input: &str) -> String {
     let (seed, start, length) = parse_input(input).expect("invalid input");
     Seed::new(seed)
         .expect("invalid seed")
         .get_password(start, length)
 }
 
-fn find_actual_password(input: &str) -> String {
+fn actual_password(input: &str) -> String {
     const PASSWORD_START_ADDITION: usize = 100_000_000_000_000;
     let (seed, start, length) = parse_input(input).expect("invalid input");
     let start = start
@@ -73,7 +69,7 @@ mod tests {
 Seed: abcde
 Password start: 60
 Password length: 8";
-        assert_eq!(find_password(input), "dceacbed");
+        assert_eq!(password(input), "dceacbed");
     }
 
     #[test]
@@ -82,6 +78,6 @@ Password length: 8";
 Seed: abcde
 Password start: 60
 Password length: 8";
-        assert_eq!(find_actual_password(input), "edebcaac");
+        assert_eq!(actual_password(input), "edebcaac");
     }
 }

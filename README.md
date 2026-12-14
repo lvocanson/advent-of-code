@@ -8,7 +8,7 @@ One binary per puzzle, named `<year>-<day>`.
 
 ```
 ├── build.rs               # downloads the missing puzzle inputs
-├── aoc/                   # code shared by all the solutions (`aoc::input!()`, utilities)
+├── aoc/                   # code shared by all the solutions (`aoc::main!()`, utilities)
 ├── inputs/                # personal puzzle inputs, not versioned
 │   └── 2015-01.txt
 └── src/bin/
@@ -18,8 +18,11 @@ One binary per puzzle, named `<year>-<day>`.
 ## Running a puzzle
 
 ```bash
-cargo run --release --bin 2015-01
+cargo solve 2015-01        # alias of `cargo run --release --bin`
 ```
+
+Each binary declares its parts with `aoc::main!(part1, part2)`: every function takes the input as `&str`, and its
+answer is printed along with its run time.
 
 The examples from the puzzle statement are used as tests:
 
@@ -29,7 +32,7 @@ cargo test --bin 2015-01
 
 ## Puzzle inputs
 
-`aoc::input!()` embeds the input of the current binary at compile time, from `inputs/<binary name>.txt`.
+The input is embedded at compile time from `inputs/<binary name>.txt` (`aoc::input!()`, called by `aoc::main!`).
 
 The build downloads the input of every `src/bin/YYYY-DD.rs` that is not saved there yet.
 It needs the value of the `session` cookie of your adventofcode.com login, either in the `AOC_SESSION` environment

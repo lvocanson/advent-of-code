@@ -1,10 +1,6 @@
 use aoc::Direction;
 
-fn main() {
-    let input = aoc::input!();
-    println!("Partial: {}", get_partial_repair_time(input));
-    println!("Full: {}", get_full_repair_time(input));
-}
+aoc::main!(partial_repair_time, full_repair_time);
 
 fn parse_tile(tile: char) -> Tile {
     match tile {
@@ -34,13 +30,13 @@ fn parse_board(input: &str) -> Board {
     Board { tiles, width }
 }
 
-fn get_partial_repair_time(input: &str) -> usize {
+fn partial_repair_time(input: &str) -> usize {
     let mut board = parse_board(input);
     board.partial_repair();
     board.print_time()
 }
 
-fn get_full_repair_time(input: &str) -> usize {
+fn full_repair_time(input: &str) -> usize {
     let mut board = parse_board(input);
     board.full_repair();
     board.print_time()
@@ -395,17 +391,17 @@ LJLJL----J";
 
     #[test]
     fn repair_time_tiny() {
-        assert_eq!(get_partial_repair_time(TINY), 50104);
+        assert_eq!(partial_repair_time(TINY), 50104);
     }
 
     #[test]
     fn repair_time_small() {
-        assert_eq!(get_partial_repair_time(SMALL_DAMAGED), 290_521);
+        assert_eq!(partial_repair_time(SMALL_DAMAGED), 290_521);
     }
 
     #[test]
     fn repair_time_large() {
-        assert_eq!(get_partial_repair_time(LARGE_DAMAGED), 1_853_455);
+        assert_eq!(partial_repair_time(LARGE_DAMAGED), 1_853_455);
     }
 
     #[test]
@@ -435,11 +431,11 @@ LJLJL----J";
 
     #[test]
     fn full_repair_time_small() {
-        assert_eq!(get_full_repair_time(SMALL_DAMAGED), 662_985);
+        assert_eq!(full_repair_time(SMALL_DAMAGED), 662_985);
     }
 
     #[test]
     fn full_repair_time_large() {
-        assert_eq!(get_full_repair_time(LARGE_DAMAGED), 2_663_193);
+        assert_eq!(full_repair_time(LARGE_DAMAGED), 2_663_193);
     }
 }

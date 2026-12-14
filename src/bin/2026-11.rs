@@ -1,13 +1,14 @@
 use std::num::NonZeroUsize;
 use std::ops::RangeInclusive;
 
-fn main() {
-    let input = aoc::input!();
-    println!("Pi: {}", get_location_id(input, 2026));
-    println!(
-        "Producing 2026: {}",
-        get_number_of_id_producing(input, 2026)
-    );
+aoc::main!(location_id_of_2026, ids_producing_2026);
+
+fn location_id_of_2026(input: &str) -> isize {
+    get_location_id(input, 2026)
+}
+
+fn ids_producing_2026(input: &str) -> usize {
+    get_number_of_id_producing(input, 2026)
 }
 
 fn parse_line(line: &str) -> Option<Instruction> {

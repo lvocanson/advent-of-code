@@ -1,8 +1,4 @@
-fn main() {
-    let input = aoc::input!();
-    println!("Floor: {}", floor(input));
-    println!("Basement pos: {}", basement_pos(input));
-}
+aoc::main!(floor, basement_pos);
 
 fn floor(input: &str) -> i32 {
     input.chars().fold(0, |acc, c| match c {

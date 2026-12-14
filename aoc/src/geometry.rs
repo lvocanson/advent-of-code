@@ -1,3 +1,4 @@
+use crate::PuzzleAnswer;
 use std::ops::{Add, AddAssign, Div, Mul, Neg, Rem, Sub};
 
 #[derive(Copy, Clone, Debug, Default, Eq, PartialEq, Ord, PartialOrd, Hash)]
@@ -100,6 +101,12 @@ impl Direction {
             Self::Left => [Self::Up, Self::Down, Self::Right],
             Self::Right => [Self::Up, Self::Down, Self::Left],
         }
+    }
+}
+
+impl PuzzleAnswer for Point {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        write!(f, "{},{}", self.x, self.y)
     }
 }
 

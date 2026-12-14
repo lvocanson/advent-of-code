@@ -2,19 +2,15 @@ use aoc::Point;
 use std::collections::HashSet;
 use std::ops::Deref;
 
-fn main() {
-    let input = aoc::input!();
-    println!("Straight: {}", get_number_of_straight_squares(input));
-    println!("Squares: {}", get_number_of_squares(input));
-}
+aoc::main!(number_of_straight_squares, number_of_squares);
 
-fn get_number_of_straight_squares(input: &str) -> usize {
+fn number_of_straight_squares(input: &str) -> usize {
     let corners = parse_corners(input);
     let squares = find_squares(&corners);
     squares.iter().filter(|s| s.is_straight()).count()
 }
 
-fn get_number_of_squares(input: &str) -> usize {
+fn number_of_squares(input: &str) -> usize {
     let corners = parse_corners(input);
     let squares = find_squares(&corners);
     squares.len()
@@ -82,7 +78,7 @@ mod tests {
 .....
 .....
 #...#";
-        assert_eq!(get_number_of_straight_squares(map), 1);
+        assert_eq!(number_of_straight_squares(map), 1);
     }
 
     #[test]
@@ -93,7 +89,7 @@ mod tests {
 .....
 .#..#
 .....";
-        assert_eq!(get_number_of_straight_squares(map), 1);
+        assert_eq!(number_of_straight_squares(map), 1);
     }
 
     #[test]
@@ -104,7 +100,7 @@ mod tests {
 .##..
 .##..
 .....";
-        assert_eq!(get_number_of_straight_squares(map), 1);
+        assert_eq!(number_of_straight_squares(map), 1);
     }
 
     #[test]
@@ -115,7 +111,7 @@ mod tests {
 ##.##
 .#.#.
 .##.#";
-        assert_eq!(get_number_of_straight_squares(map), 1);
+        assert_eq!(number_of_straight_squares(map), 1);
     }
 
     #[test]
@@ -125,7 +121,7 @@ mod tests {
 .##.
 .##.
 #..#";
-        assert_eq!(get_number_of_straight_squares(map), 2);
+        assert_eq!(number_of_straight_squares(map), 2);
     }
 
     #[test]
@@ -136,7 +132,7 @@ mod tests {
 ..#.#
 .....
 #.#.#";
-        assert_eq!(get_number_of_straight_squares(map), 2);
+        assert_eq!(number_of_straight_squares(map), 2);
     }
 
     #[test]
@@ -149,7 +145,7 @@ mod tests {
 #...#..
 .......
 ..#...#";
-        assert_eq!(get_number_of_straight_squares(map), 2);
+        assert_eq!(number_of_straight_squares(map), 2);
     }
 
     #[test]
@@ -160,7 +156,7 @@ mod tests {
 .....
 #.##.
 ..##.";
-        assert_eq!(get_number_of_straight_squares(map), 2);
+        assert_eq!(number_of_straight_squares(map), 2);
     }
 
     #[test]
@@ -171,7 +167,7 @@ mod tests {
 #.#.#
 .....
 #.#.#";
-        assert_eq!(get_number_of_straight_squares(map), 5);
+        assert_eq!(number_of_straight_squares(map), 5);
     }
 
     #[test]
@@ -182,7 +178,7 @@ mod tests {
 #####
 #####
 #####";
-        assert_eq!(get_number_of_straight_squares(map), 30);
+        assert_eq!(number_of_straight_squares(map), 30);
     }
 
     #[test]
@@ -193,7 +189,7 @@ mod tests {
 .....
 .....
 #...#";
-        assert_eq!(get_number_of_squares(map), 1);
+        assert_eq!(number_of_squares(map), 1);
     }
 
     #[test]
@@ -204,7 +200,7 @@ mod tests {
 .....
 #....
 ...#.";
-        assert_eq!(get_number_of_squares(map), 1);
+        assert_eq!(number_of_squares(map), 1);
     }
 
     #[test]
@@ -215,7 +211,7 @@ mod tests {
 #...#
 .....
 ..#..";
-        assert_eq!(get_number_of_squares(map), 1);
+        assert_eq!(number_of_squares(map), 1);
     }
 
     #[test]
@@ -228,7 +224,7 @@ mod tests {
 ......#
 .......
 ..#....";
-        assert_eq!(get_number_of_squares(map), 1);
+        assert_eq!(number_of_squares(map), 1);
     }
 
     #[test]
@@ -241,7 +237,7 @@ mod tests {
 .......
 .......
 #..#..#";
-        assert_eq!(get_number_of_squares(map), 6);
+        assert_eq!(number_of_squares(map), 6);
     }
 
     #[test]
@@ -254,7 +250,7 @@ mod tests {
 #....#.
 ..#....
 ....#..";
-        assert_eq!(get_number_of_squares(map), 6);
+        assert_eq!(number_of_squares(map), 6);
     }
 
     #[test]
@@ -265,7 +261,7 @@ mod tests {
 ##.##
 .#.#.
 .##.#";
-        assert_eq!(get_number_of_squares(map), 5);
+        assert_eq!(number_of_squares(map), 5);
     }
 
     #[test]
@@ -278,6 +274,6 @@ mod tests {
 #######
 #######
 #######";
-        assert_eq!(get_number_of_squares(map), 196);
+        assert_eq!(number_of_squares(map), 196);
     }
 }

@@ -1,22 +1,18 @@
 use std::ops::Deref;
 
-fn main() {
-    let input = aoc::input!();
-    println!("Nb: {}", get_min_number_of_instructions(input));
-    println!(
-        "Nb ignoring whitespace: {}",
-        get_min_number_of_instructions_ignoring_whitespace(input)
-    );
-}
+aoc::main!(
+    min_number_of_instructions,
+    min_number_of_instructions_ignoring_whitespace
+);
 
-fn get_min_number_of_instructions(input: &str) -> usize {
+fn min_number_of_instructions(input: &str) -> usize {
     input
         .split_whitespace()
         .map(|s| Barcode::new(s).get_min_instructions().len())
         .sum()
 }
 
-fn get_min_number_of_instructions_ignoring_whitespace(input: &str) -> usize {
+fn min_number_of_instructions_ignoring_whitespace(input: &str) -> usize {
     let input = input.split_whitespace().collect::<String>();
     Barcode::new(&input).get_min_instructions().len()
 }
@@ -106,32 +102,32 @@ mod tests {
 
     #[test]
     fn repeating_pattern() {
-        assert_eq!(get_min_number_of_instructions("rgbrgbrgbr"), 3);
+        assert_eq!(min_number_of_instructions("rgbrgbrgbr"), 3);
     }
 
     #[test]
     fn leading_illegible() {
-        assert_eq!(get_min_number_of_instructions("?rv"), 2);
+        assert_eq!(min_number_of_instructions("?rv"), 2);
     }
 
     #[test]
     fn illegible_between_legible() {
-        assert_eq!(get_min_number_of_instructions("o??v???y"), 5);
+        assert_eq!(min_number_of_instructions("o??v???y"), 5);
     }
 
     #[test]
     fn illegible_around_legible() {
-        assert_eq!(get_min_number_of_instructions("??bg?v??"), 4);
+        assert_eq!(min_number_of_instructions("??bg?v??"), 4);
     }
 
     #[test]
     fn single_legible() {
-        assert_eq!(get_min_number_of_instructions("??b?????"), 1);
+        assert_eq!(min_number_of_instructions("??b?????"), 1);
     }
 
     #[test]
     fn only_illegible() {
-        assert_eq!(get_min_number_of_instructions("???"), 1);
+        assert_eq!(min_number_of_instructions("???"), 1);
     }
 
     #[test]
@@ -143,7 +139,7 @@ o??v???y
 ??bg?v??
 ??b?????
 ???";
-        assert_eq!(get_min_number_of_instructions(input), 16);
+        assert_eq!(min_number_of_instructions(input), 16);
     }
 
     #[test]
@@ -163,9 +159,6 @@ b?g??
 ??
 ?????
 ?r??v?r";
-        assert_eq!(
-            get_min_number_of_instructions_ignoring_whitespace(input),
-            16
-        );
+        assert_eq!(min_number_of_instructions_ignoring_whitespace(input), 16);
     }
 }

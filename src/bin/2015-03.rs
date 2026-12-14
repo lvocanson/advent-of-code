@@ -1,11 +1,7 @@
 use aoc::{Point, Vector};
 use std::collections::HashMap;
 
-fn main() {
-    let input = aoc::input!();
-    println!("Houses {}", number_of_houses(input));
-    println!("Houses with bot {}", number_of_houses_with_bot(input));
-}
+aoc::main!(number_of_houses, number_of_houses_with_bot);
 
 fn number_of_houses(input: &str) -> usize {
     let mut map = HashMap::new();

@@ -1,17 +1,13 @@
 use std::cmp::Reverse;
 use std::collections::HashMap;
 
-fn main() {
-    let input = aoc::input!();
-    println!("Most: {}", get_product_of_three_most_common(input));
-    println!("Least: {}", get_product_of_three_least_common(input));
-}
+aoc::main!(product_of_three_most_common, product_of_three_least_common);
 
-fn get_product_of_three_most_common(input: &str) -> usize {
+fn product_of_three_most_common(input: &str) -> usize {
     ids_by_frequency(input).iter().take(3).product()
 }
 
-fn get_product_of_three_least_common(input: &str) -> usize {
+fn product_of_three_least_common(input: &str) -> usize {
     ids_by_frequency(input).iter().rev().take(3).product()
 }
 
@@ -59,11 +55,11 @@ mod tests {
 
     #[test]
     fn three_most_common_example() {
-        assert_eq!(get_product_of_three_most_common(EXAMPLE), 186_276);
+        assert_eq!(product_of_three_most_common(EXAMPLE), 186_276);
     }
 
     #[test]
     fn three_least_common_example() {
-        assert_eq!(get_product_of_three_least_common(EXAMPLE), 193_050);
+        assert_eq!(product_of_three_least_common(EXAMPLE), 193_050);
     }
 }

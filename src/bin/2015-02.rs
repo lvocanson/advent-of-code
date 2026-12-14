@@ -2,14 +2,14 @@ use std::num::ParseIntError;
 use std::str::FromStr;
 use thiserror::Error;
 
-fn main() {
-    let input = aoc::input!();
-    let boxes = parse(input);
-    let (wrap, ribbon) = boxes.fold((0, 0), |(acc_wrap, acc_ribbon), b| {
-        (acc_wrap + b.wrap_area(), acc_ribbon + b.ribbon_length())
-    });
-    println!("Total wrap: {wrap}");
-    println!("Total ribbon: {ribbon}");
+aoc::main!(total_wrap_area, total_ribbon_length);
+
+fn total_wrap_area(input: &str) -> usize {
+    parse(input).map(|b| b.wrap_area()).sum()
+}
+
+fn total_ribbon_length(input: &str) -> usize {
+    parse(input).map(|b| b.ribbon_length()).sum()
 }
 
 fn parse(input: &str) -> impl Iterator<Item = Box> {

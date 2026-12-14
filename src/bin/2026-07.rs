@@ -4,13 +4,14 @@ use std::fmt::{Debug, Display, Formatter, Write};
 use std::num::NonZeroUsize;
 use std::ops::MulAssign;
 
-fn main() {
-    let input = aoc::input!();
-    println!(
-        "SHOVEL: {:?}",
-        find_location_in_instructions("SHOVEL", input)
-    );
-    println!("X: {:?}", find_location_in_instructions("X", input));
+aoc::main!(shovel_location, x_location);
+
+fn shovel_location(input: &str) -> Point {
+    find_location_in_instructions("SHOVEL", input)
+}
+
+fn x_location(input: &str) -> Point {
+    find_location_in_instructions("X", input)
 }
 
 fn parse_instructions(input: &str) -> Vec<Equation> {

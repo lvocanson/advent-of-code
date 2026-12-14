@@ -1,17 +1,10 @@
 use std::collections::HashSet;
 use std::num::NonZeroU8;
 
-fn main() {
-    let input = aoc::input!();
-    println!(
-        "3 presses sum: {}",
-        sum_combinations_of_at_most_three_presses(input)
-    );
-    println!(
-        "any presses sum: {}",
-        sum_combinations_of_any_number_of_presses(input)
-    );
-}
+aoc::main!(
+    sum_combinations_of_at_most_three_presses,
+    sum_combinations_of_any_number_of_presses
+);
 
 fn sum_combinations_of_at_most_three_presses(input: &str) -> usize {
     let buttons = parse_buttons(input);

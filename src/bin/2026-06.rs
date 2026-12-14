@@ -3,18 +3,17 @@ use std::collections::HashMap;
 use std::collections::hash_map::Entry;
 use std::num::NonZeroUsize;
 
-fn main() {
-    let input = aoc::input!();
-    println!("id in middle: {}", get_id_middle_of_the_grid(input));
-    let xy = get_coordinates_of_id(
+aoc::main!(id_middle_of_the_grid, coordinates_of_2026);
+
+fn coordinates_of_2026(input: &str) -> Point {
+    get_coordinates_of_id(
         input,
         [Point::new(47, 30), Point::new(29, 59), Point::new(56, 35)],
         2026,
-    );
-    println!("coordinates of 2026: {},{}", xy.x, xy.y);
+    )
 }
 
-fn get_id_middle_of_the_grid(input: &str) -> usize {
+fn id_middle_of_the_grid(input: &str) -> usize {
     parse_manual(input)
         .expect("invalid input")
         .get_center()
@@ -202,7 +201,7 @@ mod tests {
 
     #[test]
     fn middle_of_the_grid_example() {
-        assert_eq!(get_id_middle_of_the_grid(EXAMPLE), 6);
+        assert_eq!(id_middle_of_the_grid(EXAMPLE), 6);
     }
 
     #[test]

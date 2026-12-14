@@ -2,17 +2,10 @@ use aoc::{Direction, Point};
 use std::cmp::Reverse;
 use std::collections::{BinaryHeap, HashMap, HashSet};
 
-fn main() {
-    let input = aoc::input!();
-    println!(
-        "Product: {}",
-        get_map_product_of_numbers_of_shelter_instructions(input)
-    );
-    println!(
-        "Broadcast product: {}",
-        get_map_product_of_numbers_of_broadcast_shelter_instructions(input)
-    );
-}
+aoc::main!(
+    product_of_shelter_instructions,
+    product_of_broadcast_instructions
+);
 
 fn parse_map(input: &str) -> Map {
     let mut paths = vec![];
@@ -44,11 +37,11 @@ fn parse_map(input: &str) -> Map {
     Map(regions.into())
 }
 
-fn get_map_product_of_numbers_of_shelter_instructions(input: &str) -> usize {
+fn product_of_shelter_instructions(input: &str) -> usize {
     parse_map(input).product_of_numbers_of_shelter_instructions()
 }
 
-fn get_map_product_of_numbers_of_broadcast_shelter_instructions(input: &str) -> usize {
+fn product_of_broadcast_instructions(input: &str) -> usize {
     parse_map(input).product_of_numbers_of_broadcast_shelter_instructions()
 }
 
@@ -339,10 +332,7 @@ mod tests {
 
     #[test]
     fn shelter_product_example() {
-        assert_eq!(
-            get_map_product_of_numbers_of_shelter_instructions(&example()),
-            48384
-        );
+        assert_eq!(product_of_shelter_instructions(&example()), 48384);
     }
 
     #[test]
@@ -385,9 +375,6 @@ mod tests {
 
     #[test]
     fn broadcast_product_example() {
-        assert_eq!(
-            get_map_product_of_numbers_of_broadcast_shelter_instructions(&example()),
-            11424
-        );
+        assert_eq!(product_of_broadcast_instructions(&example()), 11424);
     }
 }

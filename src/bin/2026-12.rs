@@ -3,12 +3,10 @@ use std::cmp::Reverse;
 use std::collections::hash_map::Entry;
 use std::collections::{BinaryHeap, HashMap, HashSet, VecDeque};
 
-fn main() {
-    let input = aoc::input!();
-    println!(
-        "Steps: {}",
-        get_number_of_steps_to_cross_horizontally(input, RoomName('T'), 8)
-    );
+aoc::main!(steps_to_cross);
+
+fn steps_to_cross(input: &str) -> usize {
+    get_number_of_steps_to_cross_horizontally(input, RoomName('T'), 8)
 }
 
 fn parse_room_name(str: &str) -> Option<RoomName> {

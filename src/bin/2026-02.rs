@@ -10,11 +10,7 @@ enum Waypoint {
     Violet,
 }
 
-fn main() {
-    let input = aoc::input!();
-    println!("Distance: {}", distance_for(input));
-    println!("Furthest distance: {}", furthest_swapping(input));
-}
+aoc::main!(distance_for, furthest_swapping);
 
 fn distance_for(input: &str) -> usize {
     waypoint_dist(input.chars().filter_map(Waypoint::new))
