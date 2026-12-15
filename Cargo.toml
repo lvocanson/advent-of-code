@@ -7,6 +7,9 @@ publish = false
 [workspace]
 members = ["aoc"]
 
+[profile.dev.package."*"]
+opt-level = 3
+
 [dependencies]
 aoc = { path = "aoc" }
 thiserror = "2.0.21"

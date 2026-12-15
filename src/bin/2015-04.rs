@@ -37,11 +37,11 @@ mod tests {
 
     #[test]
     fn lowest_number_abcdef() {
-        assert_eq!(lowest_suffix_5_zeroes("abcdef"), 609043);
+        assert_eq!(lowest_suffix_5_zeroes("abcdef"), 609_043);
     }
 
     #[test]
     fn lowest_number_pqrstuv() {
-        assert_eq!(lowest_suffix_5_zeroes("pqrstuv"), 1048970);
+        assert_eq!(lowest_suffix_5_zeroes("pqrstuv"), 1_048_970);
     }
 }

@@ -1,5 +1,6 @@
 use crate::{Direction, Point};
 use std::fmt::{Debug, Display, Formatter};
+use std::num::NonZeroUsize;
 use std::ops::{Deref, Index, IndexMut, Not};
 use std::str::FromStr;
 use std::{fmt, slice};
@@ -17,6 +18,18 @@ pub enum GridParsingError<E> {
 }
 
 impl<T> Grid<T> {
+    pub fn from_elem(elem: T, width: NonZeroUsize, height: NonZeroUsize) -> Self
+    where
+        T: Clone,
+    {
+        let mut tiles = vec![];
+        tiles.resize(width.get() * height.get(), elem);
+        Self {
+            tiles: tiles.into(),
+            width: width.get(),
+        }
+    }
+
     pub fn parse(input: &str) -> Result<Self, GridParsingError<T::Error>>
     where
         T: TryFrom<char>,

@@ -8,6 +8,6 @@ mod grid;
 mod str_ext;
 
 pub use framework::PuzzleAnswer;
-pub use geometry::{Direction, DirectionMap, Point, Vector};
+pub use geometry::{Direction, DirectionMap, Point, Rect, Vector};
 pub use grid::{Grid, SquareGrid};
 pub use str_ext::StrExt;
