@@ -12,17 +12,19 @@ fn lowest_suffix_6_zeroes(input: &str) -> usize {
 }
 
 fn find_lowest_suffix_hashing_into_hex_zeroes(prefix: &str, zeroes: usize) -> usize {
-    let zeroes = "0".repeat(zeroes);
+    let bytes = zeroes / 2; // one hex is 4 bits
+    let extra = zeroes % 2 == 1;
+
     let prefix_len = prefix.len();
     let mut to_hash = String::with_capacity(prefix_len + usize::MAX.ilog10() as usize + 1);
-    write!(to_hash, "{prefix}").unwrap();
+    to_hash.push_str(prefix);
 
     for i in 0.. {
         to_hash.truncate(prefix_len);
         write!(to_hash, "{i}").unwrap();
 
         let hash = md5::compute(to_hash.as_bytes());
-        if format!("{hash:x}").starts_with(&zeroes) {
+        if hash[..bytes].iter().all(|&b| b == 0) && (!extra || hash[bytes] >> 4 == 0) {
             return i;
         }
     }
