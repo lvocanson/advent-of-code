@@ -5,7 +5,7 @@ edition = "2024"
 publish = false
 
 [workspace]
-members = ["aoc"]
+members = ["aoc", "xtask"]
 
 [profile.dev.package."*"]
 opt-level = 3
